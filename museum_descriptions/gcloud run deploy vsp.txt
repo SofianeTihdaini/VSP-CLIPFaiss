@@ -1,0 +1,42 @@
+gcloud run deploy vsp-service \
+  --image europe-west1-docker.pkg.dev/vsp2-466102/cloud-run-source-deploy/vsp-service@sha256:908924c53fbd76ba43aefb4fd7591a7f75ff48b068f1f5909e2ea31eef509334 \
+  --region europe-west1 \
+  --allow-unauthenticated \
+  --gpu=l4 \
+  --timeout=900 \
+  --max-instances=2
+  
+ 
+ 
+gcloud run deploy vsp-service \
+  --image europe-west1-docker.pkg.dev/vsp2-466102/cloud-run-source-deploy/vsp-service@sha256:908924c53fbd76ba43aefb4fd7591a7f75ff48b068f1f5909e2ea31eef509334 \
+  --region europe-west1 \
+  --allow-unauthenticated \
+  --gpu=type=nvidia-l4,count=1 \
+  --timeout=900 \
+  --max-instances=2
+  
+gcloud run deploy vsp-service \
+  --image europe-west1-docker.pkg.dev/vsp2-466102/cloud-run-source-deploy/vsp-service@sha256:908924c53fbd76ba43aefb4fd7591a7f75ff48b068f1f5909e2ea31eef509334 \
+  --region europe-west1 \
+  --allow-unauthenticated \
+  --execution-environment=gen2 \
+  --gpu=1 \
+  --timeout=900 \
+  --max-instances=2 \
+  --no-enable-glbc
+  
+  
+gcloud run deploy vsp-service \
+  --source . \
+  --region europe-west1 \
+  --allow-unauthenticated \
+  --execution-environment=gen2 \
+  --gpu=1 \
+  --timeout=900 \
+  --max-instances=2 \
+  --async
+  
+  
+  
+  gcloud run deploy vsp-service   --image europe-west1-docker.pkg.dev/vsp2-466102/cloud-run-source-deploy/vsp-service@sha256:908924c53fbd76ba43aefb4fd7591a7f75ff48b068f1f5909e2ea31eef509334   --region europe-west1   --allow-unauthenticated   --execution-environment=gen2   --gpu=1   --timeout=900   --max-instances=1

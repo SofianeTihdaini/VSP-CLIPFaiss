@@ -1,0 +1,25 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: vsp-service
+  annotations:
+    run.googleapis.com/launch-stage: BETA
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/gpu-count: "1"
+        run.googleapis.com/gpu-redundancy: "none"
+        autoscaling.knative.dev/maxScale: "1"
+        run.googleapis.com/timeoutSeconds: "900"
+    spec:
+      containers:
+        - image: europe-west1-docker.pkg.dev/vsp2-466102/cloud-run-source-deploy/vsp-service:latest
+          resources:
+            limits:
+              memory: "16Gi"
+              cpu: "6"
+  traffic:
+    - percent: 100
+      latestRevision: true

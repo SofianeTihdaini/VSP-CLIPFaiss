@@ -1,0 +1,47 @@
+# --- Étape 1: Image de Base NVIDIA ---
+# On choisit une image officielle de NVIDIA qui inclut la version de CUDA 12.4.1
+# et cuDNN 9, correspondant aux paquets 'nvidia-*-cu12' dans vos requirements.
+# Cela pré-installe tous les drivers nécessaires pour le GPU.
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+
+# --- Étape 2: Installation des Dépendances Système ---
+# On installe Python, pip, et Git (nécessaire pour installer les paquets depuis GitHub).
+# On nettoie le cache apt pour réduire la taille de l'image.
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    pkg-config \
+    libpoppler-cpp-dev \
+    poppler-utils \
+    python3.11 \
+    python3.11-venv \
+    python3-pip \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- Étape 3: Création de l'Environnement et Installation des Paquets Python ---
+# On définit le répertoire de travail dans le conteneur.
+WORKDIR /app
+
+# On copie d'abord UNIQUEMENT le fichier requirements.txt.
+# Cela permet à Docker de mettre en cache cette étape coûteuse en temps.
+# La réinstallation ne se fera que si ce fichier change.
+COPY requirements.txt .
+
+# On installe les dépendances avec pip.
+# L'option --no-cache-dir permet de garder l'image finale plus légère.
+RUN pip3 install --no-cache-dir --upgrade pip
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# --- Étape 4: Copie du Code de l'Application ---
+# On copie le reste des fichiers de votre projet dans le conteneur.
+COPY . .
+
+# --- Étape 5: Configuration du Serveur ---
+# On expose le port sur lequel Uvicorn/FastAPI va écouter.
+EXPOSE 8000
+
+# --- Étape 6: Commande de Lancement ---
+# C'est la commande qui sera exécutée au démarrage de votre conteneur sur Cloud Run.
+# Assurez-vous que votre fichier principal s'appelle 'main.py' et que l'objet FastAPI
+# est bien nommé 'app'. Modifiez-le si nécessaire.
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
